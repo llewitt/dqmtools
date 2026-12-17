@@ -97,7 +97,7 @@ def df_data(input_list):
             result.append([reference_endpoint, reference_channel, total_adcs/count, total_baseline/ count, total_trigger])
             
     df = pd.DataFrame(result, columns=['endpoint', 'channel', 'waveforms', 'baseline', 'trigger'])
-    df['endpoint'] = df['endpoint'].astype(int)-100
+    df['endpoint'] = df['endpoint'].astype(int, errors = "ignore")-100
     df['channel']  = df['channel'].astype(int)
     df['rms']      = df.apply(lambda x: calculate_baseline_rms('rms', x['waveforms'][:50], 50), axis=1)
     df['peak']     = df.apply(lambda x: find_peak(x['waveforms']), axis=1)

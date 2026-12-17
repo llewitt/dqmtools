@@ -23,7 +23,7 @@ except:
 
 from .plot_utils import get_CERN_timestamp
 
-def plot_DAPHNE_stats(df_dict,det_names=["detd_kHD_PDS_kDAPHNEStream", "detd_kHD_PDS_kDAPHNE" ],run=None,trigger=None,seq=None,jpeg_base=None):
+def plot_DAPHNE_stats(df_dict,det_names=["detd_kHD_PDS_kDAPHNEStream", "detd_kHD_PDS_kDAPHNE" ],run=None,trigger=None,seq=None,jpeg_base=None,output_directory="./"):
     
     for daphne_type in det_names:
 
@@ -57,10 +57,10 @@ def plot_DAPHNE_stats(df_dict,det_names=["detd_kHD_PDS_kDAPHNEStream", "detd_kHD
                       xaxis_title_font=dict(size=18), yaxis_title_font=dict(size=18))
     
         if jpeg_base is not None:
-            fig.write_image(f"{jpeg_base}_ADCstats_{daphne_type[13:]}_run{index.run}_{daphne_type[13:]}_trigger{index.trigger}_seq{index.sequence}.jpeg")
+            fig.write_image(f"{output_directory}/{jpeg_base}_ADCstats_{daphne_type[13:]}_run{index.run}_{daphne_type[13:]}_trigger{index.trigger}_seq{index.sequence}.jpeg")
 
         
-def plot_DAPHNE_baseline(df_dict,det_names=["detd_kHD_PDS_kDAPHNE"],run=None,trigger=None,seq=None,jpeg_base=None):
+def plot_DAPHNE_baseline(df_dict,det_names=["detd_kHD_PDS_kDAPHNE"],run=None,trigger=None,seq=None,jpeg_base=None, output_directory="./"):
     
     for daphne_type in det_names:
 
@@ -97,7 +97,7 @@ def plot_DAPHNE_baseline(df_dict,det_names=["detd_kHD_PDS_kDAPHNE"],run=None,tri
                       xaxis_title_font=dict(size=22), yaxis_title_font=dict(size=22), width=1000, height=600)
     
         if jpeg_base is not None:
-            fig.write_image(f"{jpeg_base}_baseline_run{index.run}_{daphne_type[13:]}_trigger{index.trigger}_seq{index.sequence}.jpeg")
+            fig.write_image(f"{output_directory}/{jpeg_base}_baseline_run{index.run}_{daphne_type[13:]}_trigger{index.trigger}_seq{index.sequence}.jpeg")
 
     
 

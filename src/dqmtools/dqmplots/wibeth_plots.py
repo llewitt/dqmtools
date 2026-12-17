@@ -30,7 +30,7 @@ from .plot_utils import *
 from .common_plots import *
 from .tpc_plots import *
 
-def plot_WIBEth_pulser_by_channel(df_dict,det_name,run=None,trigger=None,seq=None,jpeg_base=None):
+def plot_WIBEth_pulser_by_channel(df_dict,det_name,run=None,trigger=None,seq=None,jpeg_base=None,output_directory="./"):
 
     if f"detd_k{det_name}_kWIBEth" not in df_dict.keys():
         print(f"Can not make plots for detd_k{det_name}_kWIBEth, no DATA found")
@@ -48,7 +48,7 @@ def plot_WIBEth_pulser_by_channel(df_dict,det_name,run=None,trigger=None,seq=Non
                       legend_title=None,
                       title=f'WIB Pulser Check: Run {index.run}, Record ({index.trigger,index.sequence}), Time {trigger_time}')
     if jpeg_base is not None:
-        fig.write_image(f"{jpeg_base}_run{index.run}_trigger{index.trigger}_seq{index.sequence}.jpeg")
+        fig.write_image(f"{output_directory}/{jpeg_base}_run{index.run}_trigger{index.trigger}_seq{index.sequence}.jpeg")
     return fig
 
 def plot_WIBEth_adc_map(df_dict,tpc_det_key,ele,plane,

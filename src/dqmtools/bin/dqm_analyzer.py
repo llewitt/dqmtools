@@ -18,8 +18,9 @@ import click
 @click.option('--pds',is_flag=True, help='If PDS was included and should be processed')
 @click.option('--wibpulser', is_flag=True, help='WIBs in pulser mode')
 @click.option('--make-plots',is_flag=True, help='Option to make plots')
+@click.option('--output-directory',default='./',help='Output directory')
 
-def main(filenames, nrecords, nworkers, hd, warm, pds, wibpulser, make_plots):
+def main(filenames, nrecords, nworkers, hd, warm, pds, wibpulser, make_plots, output_directory):
 
     #setup our tests
     dqm_test_suite_wibs = DQMTestSuite("WIBEth Tests")
@@ -134,20 +135,20 @@ def main(filenames, nrecords, nworkers, hd, warm, pds, wibpulser, make_plots):
         if(not wibpulser):
             plot_TPCData_by_channel(df_dict,var="adc_rms",det_keys=[f'detd_k{tpc_det_name}_kWIBEth'],
                                     width=1000,height=600,
-                                    jpeg_base=f"pdune2_{tpc_det_name}_rms")
+                                    jpeg_base=f"pdune2_{tpc_det_name}_rms", output_directory = output_directory)
             plot_TPCData_by_channel(df_dict,var="adc_rms",det_keys=[f'detd_k{tpc_det_name}_kWIBEth'],
                                     width=1000,height=600,
                                     yrange=[-1,60],
-                                    jpeg_base=f"pdune2_{tpc_det_name}_rms_fixrange")
+                                    jpeg_base=f"pdune2_{tpc_det_name}_rms_fixrange", output_directory = output_directory)
             plot_TPCData_by_channel(df_dict,var="adc_mean",det_keys=[f'detd_k{tpc_det_name}_kWIBEth'],
                                     width=1000,height=600,
-                                    jpeg_base=f"pdune2_{tpc_det_name}_mean")
+                                    jpeg_base=f"pdune2_{tpc_det_name}_mean", output_directory = output_directory)
         if(wibpulser):
-            plot_WIBEth_pulser_by_channel(df_dict,det_name=tpc_det_name,jpeg_base=f'pdune2_{tpc_det_name}_pulser')
+            plot_WIBEth_pulser_by_channel(df_dict,det_name=tpc_det_name,jpeg_base=f'pdune2_{tpc_det_name}_pulser', output_directory = output_directory)
 
         if (pds):
-            plot_DAPHNE_stats(df_dict,jpeg_base="pdune2_DAPHNE")
-            plot_DAPHNE_baseline(df_dict,jpeg_base="pdune2_DAPHNE")
+            plot_DAPHNE_stats(df_dict,jpeg_base="pdune2_DAPHNE", output_directory = output_directory)
+            plot_DAPHNE_baseline(df_dict,jpeg_base="pdune2_DAPHNE", output_directory = output_directory)
 
 
 if __name__ == '__main__':

@@ -44,7 +44,8 @@ def plot_TPCData_by_channel(df_dict,var,det_keys,
                             title="PLOT_TITLE_DEFAULT",
                             ylabel=None,yrange=None,
                             width=None,height=None,
-                            jpeg_base=None):
+                            jpeg_base=None,
+                            output_directory=None):
 
     #check and filter out to only valid keys
     det_keys[:] = get_valid_keys(df_dict,det_keys)
@@ -99,7 +100,7 @@ def plot_TPCData_by_channel(df_dict,var,det_keys,
         fig.update_yaxes(range=yrange)
 
     if jpeg_base is not None:
-        fig.write_image(f"{jpeg_base}_run{index.run}_trigger{index.trigger}_seq{index.sequence}.jpeg")
+        fig.write_image(f"{output_directory}/{jpeg_base}_run{index.run}_trigger{index.trigger}_seq{index.sequence}.jpeg")
 
     return fig
 

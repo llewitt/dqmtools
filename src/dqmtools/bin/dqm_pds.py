@@ -46,7 +46,8 @@ def extract_fragment_info(frag):
     return scr_id, trigger, channels, adcs#, timestamps
 
 def dhf5_reader(path, file_list):
-    det = 'HD_PDS'
+    #det = 'HD_PDS'
+    det = 'VD_CathodePDS'
     output_list = []
 
     not_working_channels = ['105-12', '109-10', '109-11', '109-13', '109-14', '109-16', '109-17']
@@ -58,7 +59,6 @@ def dhf5_reader(path, file_list):
         
         for r in tqdm(records, desc=f'Reading data records from file {filename}'):
             pds_geo_ids = list(h5_file.get_geo_ids_for_subdetector(r, detdataformats.DetID.string_to_subdetector(det)))
-            
             for gid in pds_geo_ids:
                 frag = h5_file.get_frag(r, gid)
                 #scr_id, trigger, channels, adcs, timestamps = extract_fragment_info(frag)
@@ -90,6 +90,7 @@ def fig_creator(path,output_path):
     fig_waveform = waveforms_plot(map_df)
     trigger_heat_map  = heat_map_plot(map_df)
     amplitude_heat_map = heat_map_plot(map_df, 'peak')
+
 
     file  =sorted_filenames[0]
     run   =file.split('_')[2]
