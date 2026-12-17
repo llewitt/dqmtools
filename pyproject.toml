@@ -38,6 +38,8 @@ dqm_wib_tests = "dqmtools.bin.dqm_wib_tests:main"
 dump_pds_ana_info = "dqmtools.bin.dump_pds_ana_info:main"
 read_dqm_dataframes = "dqmtools.bin.read_dqm_dataframes:main"
 write_dqm_dataframes = "dqmtools.bin.write_dqm_dataframes:main"
+dqm_display = "dqmtools.bin.dqm_display:main"
+dqm_ui = "dqmtools.bin.dqm_ui:main"
 
 [tool.setuptools.package-data]
 "*" = ["*"]
