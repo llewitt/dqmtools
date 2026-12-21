@@ -22,81 +22,92 @@ def main(output_directory):
         ),
     ).start()
 
-    from dqmtools.bin.dqm_plotter import main as dqm_plotter
-    threading.Thread(
-        target = dqm_plotter.callback,
-        daemon = True,
-        args = (
+    counter = 0
+    while(True):
+        input_file = [
             "/unix/dune/asztuc/data/np02vd_raw_run042511_0002_df-s02-d1_dw_0_20260205T113324.hdf5.copied",
-            f"{output_directory}/EventDisplays",
-            1,
-            0,
-            1,
-            "png",
-            None,
-            None,
-        ),
-    ).start()
+            "/unix/dune/asztuc/data/np02vd_raw_run045097_0014_df-s02-d0_dw_0_20260818T105201.hdf5.copied",
+            "/unix/dune/asztuc/data/np02vd_raw_run045097_0013_df-s02-d0_dw_0_20260818T105142.hdf5.copied",
+        ][counter % 3]
 
-    from dqmtools.bin.dqm_pds import main as dqm_pds
-    threading.Thread(
-        target = dqm_pds.callback,
-        daemon = True,
-        args = (
-            "/unix/dune/asztuc/data/np02vd_raw_run042511_0002_df-s02-d1_dw_0_20260205T113324.hdf5.copied",
-            f"{output_directory}/pds_plots",
-            1,
-            1,
-        ),
-    ).start()
+        counter += 1
 
-    from dqmtools.bin.dqm_wib_tests import main as dqm_wib_tests
-    threading.Thread(
-        target = dqm_wib_tests.callback,
-        daemon = True,
-        args = (
-            ["/unix/dune/asztuc/data/np02vd_raw_run042511_0002_df-s02-d1_dw_0_20260205T113324.hdf5.copied"],
-            f"{output_directory}/WIBTests",
-            1,
-            1,
-            1,
-            False,
-            'png',
-        ),
-    ).start()
+        from dqmtools.bin.dqm_plotter import main as dqm_plotter
+        from dqmtools.bin.dqm_pds import main as dqm_pds
+        from dqmtools.bin.dqm_wib_tests import main as dqm_wib_tests
+        from dqmtools.bin.dqm_analyzer import main as dqm_analyzer
+        threads = [
+            threading.Thread(
+                target = dqm_plotter.callback,
+                daemon = True,
+                args = (
+                    input_file,
+                    f"{output_directory}/EventDisplays",
+                    1,
+                    0,
+                    1,
+                    "png",
+                    None,
+                    None,
+                ),
+            ),
+            threading.Thread(
+                target = dqm_pds.callback,
+                daemon = True,
+                args = (
+                    input_file,
+                    f"{output_directory}/pds_plots",
+                    1,
+                    1,
+                ),
+            ),
+            threading.Thread(
+                target = dqm_wib_tests.callback,
+                daemon = True,
+                args = (
+                    [input_file],
+                    f"{output_directory}/WIBTests",
+                    1,
+                    1,
+                    1,
+                    False,
+                    'png',
+                ),
+            ),
+            threading.Thread(
+                target = dqm_analyzer.callback,
+                daemon = True,
+                args = (
+                    [input_file],
+                    1,
+                    1,
+                    False,
+                    True,
+                    False,
+                    False,
+                    True,
+                    f"{output_directory}/channels",
+                ),
+            ),
+            threading.Thread(
+                target = dqm_analyzer.callback,
+                daemon = True,
+                args = (
+                    [input_file],
+                    1,
+                    1,
+                    False,
+                    True,
+                    True,
+                    False,
+                    True,
+                    f"{output_directory}/channels",
+                ),
+            ),
+        ]
 
-    from dqmtools.bin.dqm_analyzer import main as dqm_analyzer
-    threading.Thread(
-        target = dqm_analyzer.callback,
-        daemon = True,
-        args = (
-            ["/unix/dune/asztuc/data/np02vd_raw_run042511_0002_df-s02-d1_dw_0_20260205T113324.hdf5.copied"],
-            1,
-            1,
-            False,
-            True,
-            False,
-            False,
-            True,
-            f"{output_directory}/channels",
-        ),
-    ).start()
-
-    threading.Thread(
-        target = dqm_analyzer.callback,
-        daemon = True,
-        args = (
-            ["/unix/dune/asztuc/data/np02vd_raw_run042511_0002_df-s02-d1_dw_0_20260205T113324.hdf5.copied"],
-            1,
-            1,
-            False,
-            True,
-            True,
-            False,
-            True,
-            f"{output_directory}/channels",
-        ),
-    ).start()
+        [thread.start() for thread in threads]
+        [thread.join() for thread in threads]
 
     input("Press enter to quit...")
 
