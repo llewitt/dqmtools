@@ -1,6 +1,7 @@
 import os
 import threading
 import click
+import yappi
 
 @click.command()
 @click.argument("output_directory", default = "./")
@@ -23,7 +24,7 @@ def main(output_directory):
     ).start()
 
     counter = 0
-    while(True):
+    while(counter < 3):
         input_file = [
             "/unix/dune/asztuc/data/np02vd_raw_run042511_0002_df-s02-d1_dw_0_20260205T113324.hdf5.copied",
             "/unix/dune/asztuc/data/np02vd_raw_run045097_0014_df-s02-d0_dw_0_20260818T105201.hdf5.copied",
@@ -36,6 +37,8 @@ def main(output_directory):
         from dqmtools.bin.dqm_pds import main as dqm_pds
         from dqmtools.bin.dqm_wib_tests import main as dqm_wib_tests
         from dqmtools.bin.dqm_analyzer import main as dqm_analyzer
+
+        yappi.start()
         threads = [
             threading.Thread(
                 target = dqm_plotter.callback,
@@ -108,6 +111,7 @@ def main(output_directory):
 
         [thread.start() for thread in threads]
         [thread.join() for thread in threads]
+        yappi.convert2pstats(yappi.get_func_stats()).dump_stats(f"{counter}.pstats")
 
     input("Press enter to quit...")
 

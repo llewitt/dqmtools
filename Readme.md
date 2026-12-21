@@ -39,6 +39,15 @@ source podman_venv/bin/activate # Just run this command on subsequent uses.
 pip install podman_compose
 ```
 
+Profiling information in pstats format is automatically generated (subject to 
+change). To visualise this information run the following, after starting the 
+server.
+```
+source podman_venv/bin/activate
+pip install snakeviz gprof2dot
+gprof2dot -f pstats <n>.pstats | dot -Tsvg -o <n>.svg
+```
+
 ## Starting the Server
 Execute the following command from the `DqmUi` directory. Press any button to 
 quit after starting the server. The server is accesible on `127.0.0.1:8080`.
