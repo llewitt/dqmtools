@@ -146,7 +146,8 @@ def process_source_id(h5_file, sid, record_index, op_env, ana_data_prescale, wvf
             print(f'Unknown fragment {type_string}. Source ID {sid}')
             return return_dict
 
-        return (return_dict | fragment_unpacker.get_all_data(frag) )
+        return return_dict
+        #return (return_dict | fragment_unpacker.get_all_data(frag) )
 
     return return_dict
 
@@ -164,6 +165,7 @@ def process_record(h5_file,rid,df_dict,MAX_WORKERS=10,ana_data_prescale=1,wvfm_d
                                          op_env,
                                          ana_data_prescale,
                                          wvfm_data_prescale): sid for sid in h5_file.get_source_ids(rid) }
+
         for future in concurrent.futures.as_completed(future_to_sid):
             sid = future_to_sid[future]
             res = future.result()
