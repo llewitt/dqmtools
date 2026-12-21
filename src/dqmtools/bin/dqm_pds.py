@@ -32,7 +32,13 @@ def extract_fragment_info(frag):
     
     #daq_pretrigger    = window_begin_dts - trigger_timestamp
 
-    if fragType == FragmentType.kDAPHNE.value:  # For self trigger
+    trigger = ""
+
+    if (
+        fragType == FragmentType.kDAPHNE.value or # For self trigger
+        fragType == FragmentType.kWIBEth.value or
+        fragType == FragmentType.kTDEEth.value
+    ):
         trigger = 'self_trigger'
         adcs = np_array_adc(frag)
         channels = np_array_channels(frag)
@@ -47,36 +53,46 @@ def extract_fragment_info(frag):
 
 def dhf5_reader(filename):
     #det = 'HD_PDS'
-    det = 'VD_CathodePDS'
     output_list = []
 
     not_working_channels = ['105-12', '109-10', '109-11', '109-13', '109-14', '109-16', '109-17']
 
     h5_file = HDF5RawDataFile(filename)
     records = h5_file.get_all_record_ids()
-    
-    for r in tqdm(records, desc=f'Reading data records from file {filename}'):
-        pds_geo_ids = list(h5_file.get_geo_ids_for_subdetector(r, detdataformats.DetID.string_to_subdetector(det)))
-        for gid in pds_geo_ids:
-            frag = h5_file.get_frag(r, gid)
-            #scr_id, trigger, channels, adcs, timestamps = extract_fragment_info(frag)
-            scr_id, trigger, channels, adcs= extract_fragment_info(frag)
-            
-            for index, ch in enumerate(channels):
-                try:
-                    selected_adcs = np.array(adcs[index])[:187400] if trigger == 'full_stream' else np.array(adcs[index])
-                    
-                    endpoint = find_endpoint(scr_id)
 
-                    if f'{endpoint}-{ch}' not in not_working_channels:
+
+    for detector in [
+        detector
+        for detector in dir(detdataformats.DetID.Subdetector)
+        if "k" == detector[0]
+    ]:
+        for record in records:
+            pds_geo_ids = list(h5_file.get_geo_ids_for_subdetector(
+                record,
+                detdataformats.DetID.string_to_subdetector(detector[1:])
+            ))
+
+            for gid in pds_geo_ids:
+                frag = h5_file.get_frag(record, gid)
+                #scr_id, trigger, channels, adcs, timestamps = extract_fragment_info(frag)
+                
+                scr_id, trigger, channels, adcs= extract_fragment_info(frag)
+
+                
+                for index, ch in enumerate(channels):
+                    try:
+                        selected_adcs = np.array(adcs[index])[:187400] if trigger == 'full_stream' else np.array(adcs[index])
+                        
+                        endpoint = find_endpoint(scr_id)
+
+                        #if f'{endpoint}-{ch}' not in not_working_channels:
                         output_list.append([trigger, endpoint, channels[index], selected_adcs])#, timestamps])
-                except:
-                    print(f"Channel {ch} skipped getting adcs")
-
+                    except:
+                        print(f"Channel {ch} skipped getting adcs")
     return output_list
 
 def fig_creator(path,output_path):   
-    data_list = dhf5_reader(path, last_4_files)
+    data_list = dhf5_reader(path)
     df        = df_data(data_list)
     map_df    = df_channel_map(df)
     fig_baseline, fig_rms = baseline_rms_plot(map_df)
@@ -85,12 +101,12 @@ def fig_creator(path,output_path):
     amplitude_heat_map = heat_map_plot(map_df, 'peak')
 
 
-    file  =sorted_filenames[0]
+    file = os.path.basename(path)
     run   =file.split('_')[2]
     run_id=file.split('_')[3]
 
     #get the timestamp...probably harder than it needs to be, but this code exists...
-    last_h5_file = HDF5RawDataFile(path+"/"+sorted_filenames[0])
+    last_h5_file = HDF5RawDataFile(path)
     last_record = last_h5_file.get_all_record_ids()[-1]
 
 
@@ -129,7 +145,10 @@ def main(input_dir,output_dir,sleep,repeat):
         counter = counter+1
         try:
             fig_creator(path=input_dir,output_path=output_dir)
-        except:
+        except Exception as exception:
+            import traceback
+            print(traceback.format_exc())
+            print(exception)
             print(f"Analysis failed. Exception caught and will try again after sleep.")
         if counter==repeat:
             break
