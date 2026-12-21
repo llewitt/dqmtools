@@ -146,8 +146,12 @@ def process_source_id(h5_file, sid, record_index, op_env, ana_data_prescale, wvf
             print(f'Unknown fragment {type_string}. Source ID {sid}')
             return return_dict
 
-        return return_dict
-        #return (return_dict | fragment_unpacker.get_all_data(frag) )
+        if (frag.get_fragment_type() == daqdataformats.FragmentType.kDAPHNEStream):
+            print(f'DAPHNEStream: Misbehaving, FIX ME!')
+            return return_dict
+
+        return (return_dict | fragment_unpacker.get_all_data(frag) )
+
 
     return return_dict
 
