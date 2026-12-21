@@ -43,7 +43,7 @@ def main(output_directory):
         target = dqm_pds.callback,
         daemon = True,
         args = (
-            "/unix/dune/asztuc/data/",
+            "/unix/dune/asztuc/data/np02vd_raw_run042511_0002_df-s02-d1_dw_0_20260205T113324.hdf5.copied",
             f"{output_directory}/pds_plots",
             1,
             1,

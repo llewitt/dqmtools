@@ -45,44 +45,37 @@ def extract_fragment_info(frag):
 
     return scr_id, trigger, channels, adcs#, timestamps
 
-def dhf5_reader(path, file_list):
+def dhf5_reader(filename):
     #det = 'HD_PDS'
     det = 'VD_CathodePDS'
     output_list = []
 
     not_working_channels = ['105-12', '109-10', '109-11', '109-13', '109-14', '109-16', '109-17']
 
-    for file in file_list:
-        filename = f'{path}/{file}'
-        h5_file = HDF5RawDataFile(filename)
-        records = h5_file.get_all_record_ids()
-        
-        for r in tqdm(records, desc=f'Reading data records from file {filename}'):
-            pds_geo_ids = list(h5_file.get_geo_ids_for_subdetector(r, detdataformats.DetID.string_to_subdetector(det)))
-            for gid in pds_geo_ids:
-                frag = h5_file.get_frag(r, gid)
-                #scr_id, trigger, channels, adcs, timestamps = extract_fragment_info(frag)
-                scr_id, trigger, channels, adcs= extract_fragment_info(frag)
-                
-                for index, ch in enumerate(channels):
-                    try:
-                        selected_adcs = np.array(adcs[index])[:187400] if trigger == 'full_stream' else np.array(adcs[index])
-                        
-                        endpoint = find_endpoint(scr_id)
+    h5_file = HDF5RawDataFile(filename)
+    records = h5_file.get_all_record_ids()
+    
+    for r in tqdm(records, desc=f'Reading data records from file {filename}'):
+        pds_geo_ids = list(h5_file.get_geo_ids_for_subdetector(r, detdataformats.DetID.string_to_subdetector(det)))
+        for gid in pds_geo_ids:
+            frag = h5_file.get_frag(r, gid)
+            #scr_id, trigger, channels, adcs, timestamps = extract_fragment_info(frag)
+            scr_id, trigger, channels, adcs= extract_fragment_info(frag)
+            
+            for index, ch in enumerate(channels):
+                try:
+                    selected_adcs = np.array(adcs[index])[:187400] if trigger == 'full_stream' else np.array(adcs[index])
+                    
+                    endpoint = find_endpoint(scr_id)
 
-                        if f'{endpoint}-{ch}' not in not_working_channels:
-                            output_list.append([trigger, endpoint, channels[index], selected_adcs])#, timestamps])
-                    except:
-                        print(f"Channel {ch} skipped getting adcs")
+                    if f'{endpoint}-{ch}' not in not_working_channels:
+                        output_list.append([trigger, endpoint, channels[index], selected_adcs])#, timestamps])
+                except:
+                    print(f"Channel {ch} skipped getting adcs")
+
     return output_list
 
 def fig_creator(path,output_path):   
-    files_list= os.listdir(path)
-    files_with_times = [(file, getmtime(join(path, file))) for file in files_list if not file.endswith(".writing")]
-    sorted_files = sorted(files_with_times, key=lambda x: x[1], reverse=True)
-    sorted_filenames = [file[0] for file in sorted_files]
-
-    last_4_files = sorted_filenames[:4]
     data_list = dhf5_reader(path, last_4_files)
     df        = df_data(data_list)
     map_df    = df_channel_map(df)
