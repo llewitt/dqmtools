@@ -1,0 +1,28 @@
+services:
+  dqm_ui:
+    volumes:
+      - /cvmfs:/cvmfs:shared,ro
+      - /unix:/unix:shared,ro
+      - $PWD:/work
+
+    network_mode: host
+    publish: 8080
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM almalinux/9-base:latest
+        WORKDIR /work
+        # Todo: Systematically satisfy chrome dependencies, e.g. using rpm.deps.
+        RUN dnf install -y nspr
+        RUN dnf install -y nss
+        RUN dnf install -y atk
+        RUN dnf install -y at-spi2-atk
+        RUN dnf install -y cups
+        RUN dnf install -y libxkbcommon
+        RUN dnf install -y libXcomposite
+        RUN dnf install -y libXdamage
+        RUN dnf install -y libXrandr
+        RUN dnf install -y libgbm
+        RUN dnf install -y pango
+        RUN dnf install -y pulseaudio
+        

@@ -100,6 +100,7 @@ def fig_creator(path,output_path):
     last_h5_file = HDF5RawDataFile(path+"/"+sorted_filenames[0])
     last_record = last_h5_file.get_all_record_ids()[-1]
 
+
     df_dict = {}
     df_dict = dfc.process_record(last_h5_file,last_record,df_dict,MAX_WORKERS=10,ana_data_prescale=None,wvfm_data_prescale=None)
     df_dict = dfc.concatenate_dataframes(df_dict)

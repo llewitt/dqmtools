@@ -307,17 +307,7 @@ def main(image_dir, port, refresh_interval):
 
     @app.route('/images/<subdir>/<path:filename>')
     def serve_image(subdir, filename):
-        path = Path(image_dir) / subdir / filename
-
-        if not path.exists():
-            raise RuntimeError(f"Couldn't make path to {path}")
-
-        resp = make_response(send_from_directory(image_dir + '/' + subdir, filename))
-
-        # Images have unique names per run/trigger so caching is safe; avoids re-fetching
-        # unchanged images on every 30-second page reload.
-        #resp.headers['Cache-Control'] = 'public, max-age=300'
-        return resp
+        return make_response(send_from_directory(image_dir + '/' + subdir, filename))
 
     @app.route('/plot_navigator')
     def plot_navigator():
