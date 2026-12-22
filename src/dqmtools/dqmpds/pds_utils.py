@@ -3,11 +3,10 @@ import os
 import numpy as np
 import pandas as pd
 from tqdm import tqdm
+import numba
 
+@numba.njit
 def calculate_baseline_rms(mode, vector, limit):
-    if isinstance(vector, (list, np.ndarray)):  # Check if the input is a list or array
-        vector = np.array(vector[:limit])
-
     count  = 0  
     level  = np.mean(vector)
     vector = vector - level
@@ -15,6 +14,9 @@ def calculate_baseline_rms(mode, vector, limit):
             rms   = np.sqrt(np.mean((vector)**2))
             var    = 2 * np.std(vector)
             vector = vector[np.abs(vector - rms) <= var]
+            if len(vector) == 0:
+                return np.nan
+
             count += 1
 
     if mode == 'baseline': output = rms + level
@@ -35,11 +37,6 @@ def check_pulses(vector, limit, trigger):
     #return 1 if trigger == "self_trigger" and np.max(pulse) > 6 else 0
     return 1 if np.max(pulse) > 6 else 0
         
-def find_peak(vector):
-    if isinstance(vector, (list, np.ndarray)):  # Check if the input is a list or array
-        vector = np.array(vector)
-    return np.max(calculate_baseline_rms('baseline', vector, 50) - vector)
-
 def calculate_fft(sig):
     dt = 16e-9
     t = np.arange(0, sig.shape[-1]) * dt
@@ -98,9 +95,25 @@ def df_data(input_list):
             
     df = pd.DataFrame(result, columns=['endpoint', 'channel', 'waveforms', 'baseline', 'trigger'])
     df['endpoint'] = df['endpoint'].astype(int, errors = "ignore")-100
-    df['channel']  = df['channel'].astype(int)
-    df['rms']      = df.apply(lambda x: calculate_baseline_rms('rms', x['waveforms'][:50], 50), axis=1)
-    df['peak']     = df.apply(lambda x: find_peak(x['waveforms']), axis=1)
+    df['channel'] = df['channel'].astype(int)
+    df['rms'] = df.apply(
+        lambda x: calculate_baseline_rms(
+            'rms', 
+            x['waveforms'][:50], 
+            50,
+        ), 
+        axis=1,
+    )
+
+    df['peak'] = df.apply(
+        lambda x: np.max(calculate_baseline_rms(
+            'baseline', 
+            x['waveforms'], 
+            50,
+        ) - x['waveforms']), 
+        axis=1,
+    )
+
     return df
 
 def df_channel_map(df):
