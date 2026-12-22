@@ -113,7 +113,10 @@ def plot_TPCData_by_channel(df_dict,var,det_keys,
 
     if jpeg_base is not None:
         fig.write_image(f"{output_directory}/{jpeg_base}_run{index.run}_trigger{index.trigger}_seq{index.sequence}.jpeg")
-        fig.write_html(f"{output_directory}/{jpeg_base}_run{index.run}_trigger{index.trigger}_seq{index.sequence}.html")
+        fig.write_html(
+            f"{output_directory}/{jpeg_base}_run{index.run}_trigger{index.trigger}_seq{index.sequence}.html",
+            full_html = False,
+        )
 
     return fig
 

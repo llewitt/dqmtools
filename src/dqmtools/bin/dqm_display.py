@@ -45,7 +45,6 @@ def get_content(path):
     with open(path, "r") as file:
         content = file.read()
 
-    print(content)
     return content
 
 def add_all_views(
@@ -95,9 +94,6 @@ def add_all_views(
             vals = {c: col[c] for c in ['run', 'trigger'] + list(kwargs.keys())}
             images = dataframe.loc[lambda dataframe: dataframe[list(vals)].eq(pd.Series(vals).astype(int)).all(axis=1)]
 
-        for image in images:
-            print(image)
-
         return render_template(
             html,
             images=[
@@ -110,8 +106,13 @@ def add_all_views(
                 )
             ],
             htmls=[
-                get_content(f"{subdirectory}/{image}")
-                for image in images
+                get_content(f"{image_dir}/{subdirectory}/{image}")
+                for image in (
+                    images[name]
+                    if images is not None
+                    else
+                    []
+                )
                 if "html" in image
             ],
             next_url=None,
@@ -255,7 +256,7 @@ def main(image_dir, port, refresh_interval):
             },
             'pds': {
                 'directory': 'pds_plots',
-                'regex': r"run(?P<run>\d+)_(?P<trigger>\d+)_([^_]+)\.svg",
+                'regex': r"run(?P<run>\d+)_(?P<trigger>\d+)_([^_]+)\.html",
                 'views': {
                     'pds': {
                             'html': 'pds.html',

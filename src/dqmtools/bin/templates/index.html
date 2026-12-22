@@ -77,6 +77,16 @@
     <div class="col-12 col-sm-6 col-lg-4 mb-3">
       <div class="card h-100">
         <div class="card-body">
+          <h5 class="card-title"><i class="fas fa-wave-square mr-2 text-secondary"></i>Channels</h5>
+          <p class="card-text text-muted small">Latest channel mean, interactive.</p>
+          <a href="{{ url_for('latest_channels') }}" class="btn btn-outline-secondary btn-sm">Open channels</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-lg-4 mb-3">
+      <div class="card h-100">
+        <div class="card-body">
           <h5 class="card-title"><i class="fas fa-compass mr-2 text-secondary"></i>Navigator</h5>
           <p class="card-text text-muted small">Browse all available plots by run and trigger number.</p>
           <a href="{{ url_for('plot_navigator') }}" class="btn btn-outline-secondary btn-sm">Open navigator</a>

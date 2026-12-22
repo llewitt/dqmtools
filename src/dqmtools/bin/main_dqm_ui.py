@@ -33,7 +33,7 @@ def main(output_directory, input_files):
     ).start()
 
     counter = 0
-    while(counter < len(input_files)):
+    while(counter < 1):#len(input_files)):
         input_file = input_files[counter % len(input_files)]
         counter += 1
 
