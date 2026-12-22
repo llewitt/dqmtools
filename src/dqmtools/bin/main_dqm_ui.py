@@ -5,7 +5,16 @@ import yappi
 
 @click.command()
 @click.argument("output_directory", default = "./")
-def main(output_directory):
+@click.option(
+    "--input_files", 
+    multiple = True,
+    default = [
+        "/unix/dune/asztuc/data/np02vd_raw_run042511_0002_df-s02-d1_dw_0_20260205T113324.hdf5.copied",
+        "/unix/dune/asztuc/data/np02vd_raw_run045097_0014_df-s02-d0_dw_0_20260818T105201.hdf5.copied",
+        "/unix/dune/asztuc/data/np02vd_raw_run045097_0013_df-s02-d0_dw_0_20260818T105142.hdf5.copied",
+    ],
+)
+def main(output_directory, input_files):
     os.makedirs(f"{output_directory}", mode=0o775, exist_ok=True)
     os.makedirs(f"{output_directory}/EventDisplays", mode=0o775, exist_ok=True)
     os.makedirs(f"{output_directory}/pds_plots", mode=0o775, exist_ok=True)
@@ -24,13 +33,8 @@ def main(output_directory):
     ).start()
 
     counter = 0
-    while(counter < 3):
-        input_file = [
-            "/unix/dune/asztuc/data/np02vd_raw_run042511_0002_df-s02-d1_dw_0_20260205T113324.hdf5.copied",
-            "/unix/dune/asztuc/data/np02vd_raw_run045097_0014_df-s02-d0_dw_0_20260818T105201.hdf5.copied",
-            "/unix/dune/asztuc/data/np02vd_raw_run045097_0013_df-s02-d0_dw_0_20260818T105142.hdf5.copied",
-        ][counter % 3]
-
+    while(counter < len(input_files)):
+        input_file = input_files[counter % len(input_files)]
         counter += 1
 
         from dqmtools.bin.dqm_plotter import main as dqm_plotter

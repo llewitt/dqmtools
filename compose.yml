@@ -1,22 +1,25 @@
 services:
-  image: cvmfs/service:2.12.0-1
-  cap_add: SYS_ADMIN
-  device: /dev/fuse
-  volume: /cvmfs:/cvmfs:shared
-  environment:
-    - CVMFS_CLIENT_PROFILE=single
-    - CVMFS_REPOSITORIES=dunedaq.opensciencegrid.org
-
   dqm_ui:
     network_mode: host
-    publish: 8080
+    privileged: true
+    ports:
+      - "8080:8080"
+
     volumes:
-      - /cvmfs:/cvmfs:shared,ro
-      - /unix:/unix:shared,ro
-      - $PWD:/work
+      - type: bind
+        source: $PWD/cvmfs_cache
+        target: /cvmfs_cache
+
+      - "$PWD:/work:shared,z"
+      #- /unix:/unix:shared,ro
+
+    devices: 
+      - /dev/fuse
+
+    environment:
+      - CVMFS_REPOSITORIES=dunedaq.opensciencegrid.org
 
     build:
-      context: .
       dockerfile_inline: |
         FROM almalinux/9-base:latest
         WORKDIR /work
@@ -33,4 +36,13 @@ services:
         RUN dnf install -y libgbm
         RUN dnf install -y pango
         RUN dnf install -y pulseaudio
+        RUN dnf install -y https://ecsft.cern.ch/dist/cvmfs/cvmfs-2.9.4/cvmfs-2.9.4-1.fc34.x86_64.rpm https://ecsft.cern.ch/dist/cvmfs/cvmfs-config/cvmfs-config-default-latest.noarch.rpm
+        RUN mkdir -p /cvmfs/dunedaq.opensciencegrid.org
+        COPY <<EOF /etc/cvmfs/default.d/config.conf
+        CVMFS_HTTP_PROXY=http://squid.hep.ucl.ac.uk:3128
+        CVMFS_CLIENT_PROFILE=single
+        CVMFS_CACHE_BASE=/cvmfs_cache
+        EOF
+
+        CMD bash /work/dqmtools/run.sh
         

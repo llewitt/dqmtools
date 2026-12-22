@@ -458,7 +458,7 @@ def main(image_dir, port, refresh_interval):
     #   would also start a second background scanner thread
     app.run(
         debug=True,
-        host='0.0.0.0',
+        host='127.0.0.1',
         port=port,
         threaded=True,
         use_reloader=False,
