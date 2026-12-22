@@ -260,6 +260,17 @@ def main(image_dir, port, refresh_interval):
                 },
                'title': 'WIB Tests'
             },
+            'channels': {
+                'directory': 'channels',
+                'regex': r"pdune2_VD_BottomTPC_mean_run(?P<run>\d+)_trigger(?P<trigger>\d+)_seq\.*",
+                'views': {
+                    'channels': {
+                        'html': 'channels.html',
+                        'title': 'Channel Means'
+                    }
+                },
+               'title': 'Channel Means'
+            },
         }.items()
     ]
 

@@ -3,6 +3,7 @@ import sys
 import rawdatautils.unpack.utils
 import dqmtools.dataframe_creator as dfc
 from dqmtools.dqmtools import *
+import numba
 
 try:
     import pandas as pd
@@ -28,6 +29,19 @@ except:
 from .plot_utils import *
 
 from .common_plots import *
+
+@numba.njit
+def map_to_common_time(
+    timestamps, 
+    adcs, 
+    common_time,
+):
+    time_to_adc = dict(zip(timestamps, adcs))
+
+    return np.array([
+        time_to_adc.get(t, np.nan) 
+        for t in common_time
+    ], dtype=np.float64)
 
 def get_sampling_factor(det_id):
     if det_id==3 or det_id==10:
@@ -152,10 +166,6 @@ def plot_TPC_adc_map(df_dict,det_keys,ele,plane,
     #fill in missing time values with np.nan
     all_time_ticks = sorted(set().union(*df_tmp["timestamps_trg_sub"]))
     common_time = np.array(all_time_ticks)
-
-    def map_to_common_time(timestamps, adcs, common_time):
-        time_to_adc = dict(zip(timestamps, adcs))
-        return np.array([time_to_adc.get(t, np.nan) for t in common_time])
 
     df_tmp["adcs_full"] = df_tmp.apply(
         lambda row: map_to_common_time(row["timestamps_trg_sub"], row["adcs"], common_time),
@@ -341,7 +351,11 @@ def prep_TPC_adc_map(df_dict, det_keys, ele, plane,
         return None
 
     df_tmp = pd.concat(df_all, ignore_index=True)
-    df_tmp["timestamps_trg_sub"] = df_tmp.apply(lambda x: x.timestamps.astype(np.int64) - x.trigger_timestamp_dts, axis=1)
+    df_tmp["timestamps_trg_sub"] = df_tmp.apply(
+        lambda x: x.timestamps.astype(np.int64) - x.trigger_timestamp_dts, 
+        axis=1,
+    )
+
     if offset:
         df_tmp["adcs"] = df_tmp["adcs"] - df_tmp[offset_var]
     df_tmp = df_tmp.sort_values("channel")
@@ -349,12 +363,13 @@ def prep_TPC_adc_map(df_dict, det_keys, ele, plane,
     all_time_ticks = sorted(set().union(*df_tmp["timestamps_trg_sub"]))
     common_time = np.array(all_time_ticks)
 
-    def map_to_common_time(timestamps, adcs, common_time):
-        time_to_adc = dict(zip(timestamps, adcs))
-        return np.array([time_to_adc.get(t, np.nan) for t in common_time])
-
     df_tmp["adcs_full"] = df_tmp.apply(
-        lambda row: map_to_common_time(row["timestamps_trg_sub"], row["adcs"], common_time), axis=1
+        lambda row: map_to_common_time(
+            row["timestamps_trg_sub"], 
+            row["adcs"], 
+            common_time,
+        ), 
+        axis=1,
     )
 
     expected_channels = np.arange(df_tmp["channel"].min(), df_tmp["channel"].max() + 1)

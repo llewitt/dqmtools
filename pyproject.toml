@@ -19,6 +19,7 @@ dependencies = [
 	     "kaleido",
        "flask",
        "yappi",
+       "numba",
 ]
 
 [project.optional-dependencies]
