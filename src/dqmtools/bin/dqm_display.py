@@ -41,6 +41,13 @@ def build_dataframe(
 
     return pd.DataFrame.from_dict(search_dict).sort_values(search_terms, ascending=False)
 
+def get_content(path):
+    with open(path, "r") as file:
+        content = file.read()
+
+    print(content)
+    return content
+
 def add_all_views(
      app,
      view_name,
@@ -88,6 +95,9 @@ def add_all_views(
             vals = {c: col[c] for c in ['run', 'trigger'] + list(kwargs.keys())}
             images = dataframe.loc[lambda dataframe: dataframe[list(vals)].eq(pd.Series(vals).astype(int)).all(axis=1)]
 
+        for image in images:
+            print(image)
+
         return render_template(
             html,
             images=[
@@ -98,6 +108,11 @@ def add_all_views(
                     else
                     []
                 )
+            ],
+            htmls=[
+                get_content(f"{subdirectory}/{image}")
+                for image in images
+                if "html" in image
             ],
             next_url=None,
             prev_url=None,
@@ -262,7 +277,7 @@ def main(image_dir, port, refresh_interval):
             },
             'channels': {
                 'directory': 'channels',
-                'regex': r"pdune2_VD_BottomTPC_mean_run(?P<run>\d+)_trigger(?P<trigger>\d+)_seq\.*",
+                'regex': r"pdune2_VD_BottomTPC_mean_run(?P<run>\d+)_trigger(?P<trigger>\d+)_seq[0-9]*\.html",
                 'views': {
                     'channels': {
                         'html': 'channels.html',

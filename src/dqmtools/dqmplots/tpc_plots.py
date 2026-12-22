@@ -94,8 +94,6 @@ def plot_TPCData_by_channel(df_dict,var,det_keys,
     elif title is not None:
         title=f'{title}: Run {index.run}, Record ({int(index.trigger),int(index.sequence)}), Time {trigger_time}'
 
-
-
     fig = px.scatter(df_all,
                      x="channel",
                      y=var,
@@ -115,6 +113,7 @@ def plot_TPCData_by_channel(df_dict,var,det_keys,
 
     if jpeg_base is not None:
         fig.write_image(f"{output_directory}/{jpeg_base}_run{index.run}_trigger{index.trigger}_seq{index.sequence}.jpeg")
+        fig.write_html(f"{output_directory}/{jpeg_base}_run{index.run}_trigger{index.trigger}_seq{index.sequence}.html")
 
     return fig
 
