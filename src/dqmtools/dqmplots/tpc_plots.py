@@ -402,7 +402,6 @@ def prep_TPC_adc_map(df_dict, det_keys, ele, plane,
 
 def plot_TPC_adc_map_mpl(df_dict, det_keys, ele, plane,
                          offset=True, offset_type="median",
-                         make_static=False, make_tp_overlay=False,
                          orientation="vertical", colorscale='plasma',
                          color_range=(-256, 256),
                          run=None, trigger=None, seq=None,
